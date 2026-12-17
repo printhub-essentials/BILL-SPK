@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRINTHUB — Bill & SPK Generator</title>
+  <!-- jsPDF murni untuk menghasilkan file PDF VECTOR (teks & garis tajam yang bisa diedit di Adobe Acrobat/Illustrator) -->
+  <!--<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>-->
+  <script src="./jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --brand: #125ca8;
+      --brand-hover: #0e4782;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      color: var(--brand);
+      letter-spacing: 0.3px;
+    }
+
+    .top-bar p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge-info {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brand);
+      background: #e8f1fb;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .grid-4,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(18, 92, 168, 0.14);
+    }
+
+    input[readonly],
+    input:disabled {
+      background: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .item-box {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .item-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--brand);
+    }
+
+    .dim-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .dim-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .item-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding-top: 6px;
+    }
+
+    .radio-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .error-banner {
+      background: var(--danger-bg);
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 20px;
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Area Output Hasil Preview & Tombol Download */
+    .output-section {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .output-section.show {
+      display: block;
+    }
+
+    .output-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-switch-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: #38bdf8;
+    }
+
+    .download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .preview-pane {
+      display: none;
+    }
+
+    .preview-pane.active {
+      display: block;
+    }
+
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pane-header h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    /* Styling Dokumen Preview (595pt x 396pt) */
+    .doc-sheet {
+      width: 595pt;
+      min-height: 396pt;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #191919;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10pt;
+      padding: 12pt 16pt 10pt;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bill-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10pt;
+    }
+
+    .bill-brand-logo {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 18pt;
+      color: #125ca8;
+      line-height: 1.1;
+      padding-top: 25pt;
+      width: 96pt;
+    }
+
+    .bill-company-info {
+      flex: 1;
+      font-size: 10pt;
+      line-height: 1.25;
+    }
+
+    .bill-company-title {
+      font-weight: 700;
+      font-size: 11.5pt;
+      margin-bottom: 2pt;
+    }
+
+    .bill-cust-info {
+      width: 215pt;
+      font-size: 10pt;
+      line-height: 1.3;
+    }
+
+    .bill-meta-row {
+      display: flex;
+      gap: 4pt;
+    }
+
+    .bill-meta-lbl {
+      width: 72pt;
+      flex-shrink: 0;
+    }
+
+    table.bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 7pt;
+      font-size: 10pt;
+    }
+
+    table.bill-table thead th {
+      border-top: 0.85pt solid #191919;
+      border-bottom: 0.85pt solid #191919;
+      padding: 3pt 2pt;
+      text-align: left;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    table.bill-table thead th.num,
+    table.bill-table tbody td.col-num,
+    table.bill-table tbody td.col-total {
+      text-align: right;
+    }
+
+    table.bill-table tbody td {
+      padding: 3.5pt 2pt;
+      vertical-align: top;
+    }
+
+    .col-no { width: 20pt; }
+    .col-nama { width: 146pt; overflow: visible; }
+    .col-harga { width: 58pt; }
+    .col-p { width: 24pt; }
+    .col-l { width: 24pt; }
+    .col-luas { width: 34pt; }
+    .col-sat { width: 36pt; padding-left: 4pt !important; }
+    .col-jml { width: 30pt; }
+    .col-add { width: 52pt; }
+    .col-total { width: 84pt; white-space: nowrap; }
+    .rp-inline { white-space: nowrap; }
+    .line-main { font-weight: 400; white-space: nowrap; }
+    .line-sub { font-size: 10pt; color: #333; white-space: nowrap; }
+    .line-note {
+      font-size: 9pt;
+      font-style: italic;
+      color: #444;
+      white-space: nowrap;
+      overflow: visible;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bill-summary-box {
+      border-top: 0.85pt solid #191919;
+      border-bottom: 0.85pt solid #191919;
+      padding: 5pt 0;
+      margin-top: 6pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18pt;
+      font-size: 10pt;
+    }
+
+    table.sum-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    table.sum-table td {
+      padding: 1.5pt 0;
+      vertical-align: baseline;
+      white-space: nowrap;
+    }
+
+    .sum-left { width: 44%; }
+    .sum-right { width: 52%; }
+    .sum-lbl { text-align: left; padding-right: 8pt !important; }
+    .sum-colon { width: 10pt; text-align: center; }
+    .sum-rp { width: 22pt; text-align: left; padding-left: 3pt !important; }
+    .sum-val { text-align: right; font-weight: 700; min-width: 72pt; }
+
+    .bill-footer-area {
+      margin-top: 6pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 6pt;
+      font-size: 10pt;
+    }
+
+    .foot-note {
+      width: 152pt;
+      font-size: 9pt;
+      line-height: 1.25;
+      font-style: italic;
+    }
+
+    .foot-box {
+      border: 0.75pt solid #464646;
+      padding: 3pt 5pt;
+      height: 29pt;
+      flex: 1;
+    }
+
+    .foot-box-lbl { font-size: 10pt; }
+    .foot-box-val { font-weight: 700; margin-top: 2pt; }
+
+    /* SPK Styles */
+    .spk-title {
+      font-size: 20pt;
+      font-weight: 700;
+      margin: 0 0 6pt;
+    }
+
+    .dash-line {
+      border-top: 0.85pt dashed #191919;
+      margin-bottom: 8pt;
+    }
+
+    .spk-meta-grid {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      margin-bottom: 8pt;
+    }
+
+    .spk-meta-col {
+      width: 48%;
+      line-height: 1.45;
+    }
+
+    table.spk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+    }
+
+    table.spk-table th,
+    table.spk-table td {
+      border: 0.85pt solid #191919;
+      padding: 4pt 5pt;
+      vertical-align: top;
+    }
+
+    table.spk-table th {
+      font-weight: 700;
+      text-align: left;
+      background: #f8fafc;
+    }
+
+    .sub-line {
+      font-size: 10pt;
+      color: #333;
+      margin-top: 2pt;
+    }
+
+    .ket-potong-bar {
+      border-left: 0.85pt solid #191919;
+      border-right: 0.85pt solid #191919;
+      border-bottom: 0.85pt solid #191919;
+      padding: 3pt 6pt;
+      font-size: 10pt;
+    }
+
+    .spk-footer {
+      margin-top: 10pt;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      line-height: 1.45;
+    }
+
+    .spk-foot-right {
+      text-align: right;
+      min-width: 110pt;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div>
+        <h1>PRINTHUB — BILL &amp; SPK GENERATOR</h1>
+        <!-- <p>Form input berbasis web (595 × 396 pt) — Menghasilkan PDF Vector (Teks &amp; Garis Editable di Adobe Acrobat)</p> -->
+      </div>
+      <!-- <div class="badge-info">PDF Vector Native • Editable Acrobat</div> -->
+    </div>
+
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <form id="billForm" autocomplete="off" novalidate>
+      <!-- 1. DATA CUSTOMER -->
+      <div class="card">
+        <div class="card-title"><span>Data Customer</span></div>
+        <div class="grid-4">
+          <div class="field">
+            <label for="nomorNota">NOMOR NOTA</label>
+            <input type="text" id="nomorNota" name="nomorNota" autocomplete="off" placeholder="Contoh: PHM_1226- (087)" />
+          </div>
+          <div class="field">
+            <label for="tanggal">TANGGAL</label>
+            <input type="text" id="tanggal" name="tanggal" autocomplete="off" readonly />
+          </div>
+          <div class="field">
+            <label for="jam">JAM</label>
+            <input type="text" id="jam" name="jam" autocomplete="off" readonly/>
+          </div>
+          <div class="field">
+            <label for="customer">CUSTOMER</label>
+            <input type="text" id="customer" name="customer" autocomplete="off" placeholder="Nama customer" />
+          </div>
+          <div class="field">
+            <label for="noHp">NO. TELP/HP</label>
+            <input type="text" id="noHp" name="noHp" autocomplete="off" placeholder="Contoh: 08156068389" />
+          </div>
+          <div class="field">
+            <label for="tglTempo">TGL TEMPO (DD/MM/YYYY)</label>
+            <input type="text" id="tglTempo" name="tglTempo" autocomplete="off" maxlength="10" placeholder="DD/MM/YYYY" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label for="logoUpload">LOGO BILL (PNG / JPG)</label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input type="file" id="logoUpload" accept="image/png, image/jpeg, image/webp" style="font-size:0.85rem;" />
+              <button type="button" id="btnCopyLogoBase64" class="btn-secondary" style="padding:6px 10px; font-size:0.85rem; display:none;" title="Salin kode Base64 untuk ditanam permanen di file HTML">Salin Kode Embed</button>
+              <button type="button" id="btnClearLogo" class="btn-secondary" style="padding:6px 10px; font-size:0.85rem; display:none;">Hapus Logo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DETAIL ITEM -->
+      <div class="card">
+        <div class="card-title">
+          <span>Detail Item</span>
+          <span id="itemCountBadge" style="font-size: 0.85rem; color:var(--muted); font-weight:600;">1 / 6 Item</span>
+        </div>
+        <div id="itemsContainer"></div>
+        <div class="item-actions">
+          <button type="button" id="btnRemoveItem" class="btn-secondary" style="display:none;">- Hapus Item Terakhir</button>
+          <button type="button" id="btnAddItem" class="btn-secondary">+ Tambah Item</button>
+        </div>
+      </div>
+
+      <!-- 3. SUMMARY -->
+      <div class="card">
+        <div class="card-title"><span>Summary</span></div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="totalHarga">TOTAL HARGA</label>
+            <input type="text" id="totalHarga" name="totalHarga" autocomplete="off" value="0" readonly />
+          </div>
+
+          <div class="field">
+            <label>STATUS BAYAR</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="statusBayar" id="rbLunas" value="LUNAS" checked />
+                Lunas
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="statusBayar" id="rbBelumLunas" value="BELUM LUNAS" />
+                Belum Lunas
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ppn11">PPN 11%</label>
+            <input type="text" id="ppn11" name="ppn11" autocomplete="off" value="0" readonly/>
+          </div>
+
+          <div class="field">
+            <label for="totalBayar">TOTAL BAYAR</label>
+            <input type="text" id="totalBayar" name="totalBayar" autocomplete="off" value="0" readonly/>
+          </div>
+
+          <div class="field">
+            <label for="dp">DP</label>
+            <input type="text" id="dp" name="dp" autocomplete="off" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="sisa">SISA</label>
+            <input type="text" id="sisa" name="sisa" autocomplete="off" value="0" readonly/>
+          </div>
+
+          <div class="field">
+            <label for="desainer">DESIGNER</label>
+            <input type="text" id="desainer" name="desainer_field_custom" autocomplete="new-password" value="" placeholder="Nama desainer" />
+          </div>
+
+          <div class="field">
+            <label for="petugas">PETUGAS</label>
+            <input type="text" id="petugas" name="petugas_field_custom" autocomplete="new-password" value="" placeholder="Nama petugas" />
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER AKSI -->
+      <div class="footer-bar">
+        <div class="status-note" id="validationStatus">Lengkapi semua kolom bertanda * untuk mengaktifkan tombol Buat PDF.</div>
+        <div class="btn-row">
+          <button type="button" id="btnReset" class="btn-secondary">Reset Form</button>
+          <button type="submit" id="btnGenerate" class="btn-primary" disabled>Buat PDF Bill &amp; SPK</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- AREA PREVIEW & DOWNLOAD BILL + SPK -->
+    <div id="outputSection" class="output-section">
+      <div class="output-tabs-bar">
+        <div class="tab-switch-group">
+          <button type="button" id="tabBtnBill" class="tab-btn active">1. Dokumen BILL</button>
+          <button type="button" id="tabBtnSpk" class="tab-btn">2. Dokumen SPK</button>
+        </div>
+        <div class="download-actions">
+          <button type="button" id="btnDownloadBill" class="btn-success">Download PDF BILL</button>
+          <button type="button" id="btnDownloadSpk" class="btn-success">Download PDF SPK</button>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <!-- PANE BILL -->
+        <div id="paneBill" class="preview-pane active">
+          <div class="pane-header">
+            <h3 id="billFileLabel">Preview BILL</h3>
+          </div>
+          <div id="billRenderTarget"></div>
+        </div>
+
+        <!-- PANE SPK -->
+        <div id="paneSpk" class="preview-pane">
+          <div class="pane-header">
+            <h3 id="spkFileLabel">Preview SPK</h3>
+          </div>
+          <div id="spkRenderTarget"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer style="margin-top: 24px; text-align: center; font-size: 10pt; color: #475569; padding: 10px 0;">
+      &copy; 2026 PT. MEGAH NURINDO PRATAMA. All Rights Reserved.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_ITEMS = 6;
+      const itemStateList = [];
+      let nextItemId = 1;
+      let currentBillFilename = "BILL.pdf";
+      let currentSpkFilename = "SPK.pdf";
+      let lastBillPayload = null;
+      let lastSpkPayload = null;
+      // === TEMPAT EMBED LOGO PERMANEN (Tempelkan string data:image/png;base64,... di dalam tanda kutip di bawah ini) ===
+      const EMBEDDED_LOGO_DATA_URL = "data:image/png;base64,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";
+      const EMBEDDED_LOGO_FORMAT = "PNG";
+      const STORAGE_LOGO_KEY = "printhub_embedded_logo_v1";
+      const STORAGE_LOGO_FMT_KEY = "printhub_embedded_logo_fmt_v1";
+
+      let customLogoDataUrl = EMBEDDED_LOGO_DATA_URL || null;
+      let customLogoFormat = EMBEDDED_LOGO_FORMAT || "PNG";
+      try {
+        const savedLogo = localStorage.getItem(STORAGE_LOGO_KEY);
+        const savedFmt = localStorage.getItem(STORAGE_LOGO_FMT_KEY);
+        if (savedLogo) {
+          customLogoDataUrl = savedLogo;
+          customLogoFormat = savedFmt || "PNG";
+        }
+      } catch (errStorage) {}
+
+      const els = {
+        form: document.getElementById("billForm"),
+        errorBanner: document.getElementById("errorBanner"),
+        itemsContainer: document.getElementById("itemsContainer"),
+        itemCountBadge: document.getElementById("itemCountBadge"),
+        btnAddItem: document.getElementById("btnAddItem"),
+        btnRemoveItem: document.getElementById("btnRemoveItem"),
+        btnReset: document.getElementById("btnReset"),
+        btnGenerate: document.getElementById("btnGenerate"),
+        validationStatus: document.getElementById("validationStatus"),
+        outputSection: document.getElementById("outputSection"),
+        tabBtnBill: document.getElementById("tabBtnBill"),
+        tabBtnSpk: document.getElementById("tabBtnSpk"),
+        paneBill: document.getElementById("paneBill"),
+        paneSpk: document.getElementById("paneSpk"),
+        billFileLabel: document.getElementById("billFileLabel"),
+        spkFileLabel: document.getElementById("spkFileLabel"),
+        billRenderTarget: document.getElementById("billRenderTarget"),
+        spkRenderTarget: document.getElementById("spkRenderTarget"),
+        btnDownloadBill: document.getElementById("btnDownloadBill"),
+        btnDownloadSpk: document.getElementById("btnDownloadSpk"),
+        logoUpload: document.getElementById("logoUpload"),
+        btnCopyLogoBase64: document.getElementById("btnCopyLogoBase64"),
+        btnClearLogo: document.getElementById("btnClearLogo"),
+        nomorNota: document.getElementById("nomorNota"),
+        tanggal: document.getElementById("tanggal"),
+        jam: document.getElementById("jam"),
+        customer: document.getElementById("customer"),
+        noHp: document.getElementById("noHp"),
+        tglTempo: document.getElementById("tglTempo"),
+        totalHarga: document.getElementById("totalHarga"),
+        rbLunas: document.getElementById("rbLunas"),
+        rbBelumLunas: document.getElementById("rbBelumLunas"),
+        ppn11: document.getElementById("ppn11"),
+        totalBayar: document.getElementById("totalBayar"),
+        dp: document.getElementById("dp"),
+        sisa: document.getElementById("sisa"),
+        desainer: document.getElementById("desainer"),
+        petugas: document.getElementById("petugas")
+      };
+
+      function trimStr(s) {
+        if (s === null || s === undefined) return "";
+        return String(s).replace(/^\s+|\s+$/g, "");
+      }
+
+      function pad2(n) {
+        return (n < 10 ? "0" : "") + n;
+      }
+
+      function sanitizeFilename(rawName, fallback) {
+        let s = trimStr(rawName);
+        if (!s) return fallback;
+        s = s.replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ");
+        return s || fallback;
+      }
+
+      function getFormattedNow() {
+        const now = new Date();
+        const dd = pad2(now.getDate());
+        const mm = pad2(now.getMonth() + 1);
+        const yyyy = now.getFullYear();
+        const hh = pad2(now.getHours());
+        const min = pad2(now.getMinutes());
+        return {
+          dateStr: dd + "/" + mm + "/" + yyyy,
+          timeStr: hh + "." + min
+        };
+      }
+
+      function parseNum(str) {
+        if (str === null || str === undefined) return NaN;
+        const clean = String(str).replace(/\s+/g, "").replace(/,/g, "");
+        if (clean === "") return NaN;
+        const val = parseFloat(clean);
+        return isNaN(val) ? NaN : val;
+      }
+
+      function addCommaSeparator(numStr) {
+        let s = String(numStr || "0");
+        let neg = false;
+        if (s.charAt(0) === "-") {
+          neg = true;
+          s = s.substring(1);
+        }
+        const parts = s.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return (neg ? "-" : "") + parts.join(".");
+      }
+
+      function formatCalcNumber(num) {
+        if (isNaN(num) || !isFinite(num)) return "0";
+        const rounded = Math.round(num * 100) / 100;
+        const raw = (Math.abs(rounded - Math.round(rounded)) < 0.00001)
+          ? String(Math.round(rounded))
+          : String(rounded);
+        return addCommaSeparator(raw);
+      }
+
+      function formatPdfMoney(valStr) {
+        const n = parseNum(valStr);
+        if (isNaN(n)) return addCommaSeparator(String(valStr || "0"));
+        return formatCalcNumber(n);
+      }
+
+      function hasAlphabetOrLetter(valStr) {
+        return /[A-Za-z]/.test(String(valStr || ""));
+      }
+
+      function isValidNumericInput(valStr, allowDecimal) {
+        const s = trimStr(valStr);
+        if (s === "") return false;
+        if (hasAlphabetOrLetter(s)) return false;
+        const cleaned = s.replace(/\s+/g, "").replace(/,/g, "");
+        if (allowDecimal) {
+          return /^-?\d+(\.\d+)?$/.test(cleaned);
+        }
+        return /^-?\d+$/.test(cleaned);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          els.errorBanner.textContent = "";
+          els.errorBanner.classList.remove("show");
+        } else {
+          els.errorBanner.textContent = msg;
+          els.errorBanner.classList.add("show");
+        }
+      }
+
+      function sanitizeInputEl(inputEl, allowDecimal, fieldTitle) {
+        if (!inputEl) return;
+        const orig = inputEl.value;
+        const hadLetter = hasAlphabetOrLetter(orig);
+        let filtered = "";
+        let hasDot = false;
+        for (let i = 0; i < orig.length; i++) {
+          const ch = orig.charAt(i);
+          if (ch >= "0" && ch <= "9") {
+            filtered += ch;
+          } else if (ch === "," || ch === " ") {
+            filtered += ch;
+          } else if (allowDecimal && ch === "." && !hasDot) {
+            filtered += ch;
+            hasDot = true;
+          } else if (i === 0 && ch === "-") {
+            filtered += ch;
+          }
+        }
+        if (filtered !== orig) {
+          inputEl.value = filtered;
+        }
+        if (hadLetter) {
+          showError((fieldTitle || "Kolom ini") + " tidak boleh diisi huruf/abjad; harus angka.");
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function wrapLines(rawText, maxChars) {
+        let clean = String(rawText || "").replace(/\r\n|\r|\n/g, " ").replace(/\s+/g, " ");
+        clean = trimStr(clean);
+        if (!clean) return [];
+        const limit = Math.max(8, maxChars || 22);
+        const words = clean.split(" ");
+        const lines = [];
+        let cur = "";
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          if (!w) continue;
+          if (w.length > limit) {
+            if (cur) {
+              lines.push(cur);
+              cur = "";
+            }
+            for (let c = 0; c < w.length; c += limit) {
+              lines.push(w.substring(c, c + limit));
+            }
+            continue;
+          }
+          const candidate = cur ? (cur + " " + w) : w;
+          if (candidate.length <= limit) {
+            cur = candidate;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function recalculateSisa() {
+        if (els.rbLunas.checked) {
+          els.sisa.value = "0";
+          return;
+        }
+        let totalBayarVal = parseNum(els.totalBayar.value);
+        if (isNaN(totalBayarVal)) totalBayarVal = 0;
+
+        const dpRaw = trimStr(els.dp.value);
+        if (dpRaw === "") {
+          els.sisa.value = "";
+        } else {
+          let dpVal = parseNum(dpRaw);
+          if (isNaN(dpVal)) dpVal = 0;
+          els.sisa.value = formatCalcNumber(totalBayarVal - dpVal);
+        }
+      }
+
+      function recalculateAll() {
+        let grandTotal = 0;
+        for (let i = 0; i < itemStateList.length; i++) {
+          const r = itemStateList[i];
+          const vP = parseNum(r.tP.value);
+          const vL = parseNum(r.tL.value);
+          const luasVal = (!isNaN(vP) && !isNaN(vL)) ? (vP * vL) : 0;
+          r.tLuas.value = formatCalcNumber(luasVal);
+
+          const vHarga = parseNum(r.tHarga.value);
+          const vJml = parseNum(r.tJml.value);
+          const totalItemVal = (!isNaN(vHarga) && !isNaN(vJml)) ? (vHarga * vJml) : 0;
+          r.tTotalHargaItem.value = formatCalcNumber(totalItemVal);
+
+          grandTotal += totalItemVal;
+        }
+
+        els.totalHarga.value = formatCalcNumber(grandTotal);
+        const ppnVal = grandTotal * 0.11;
+        els.ppn11.value = formatCalcNumber(ppnVal);
+        els.totalBayar.value = formatCalcNumber(grandTotal + ppnVal);
+
+        recalculateSisa();
+        validateForm();
+      }
+
+      function updatePaymentMode() {
+        if (els.rbLunas.checked) {
+          els.dp.value = "0";
+          els.sisa.value = "0";
+          els.dp.disabled = true;
+          els.sisa.disabled = true;
+        } else {
+          els.dp.disabled = false;
+          els.sisa.disabled = false;
+          if (trimStr(els.dp.value) === "0") {
+            els.dp.value = "";
+          }
+          recalculateSisa();
+        }
+        validateForm();
+      }
+
+      function validateForm() {
+        const isNonEmpty = (el) => el && trimStr(el.value) !== "";
+        const isNum = (el, dec) => el && isValidNumericInput(el.value, dec);
+
+        let ok = true;
+        const isValidDateStr = (valStr) => /^\d{2}\/\d{2}\/\d{4}$/.test(trimStr(valStr));
+
+        if (
+          !isNonEmpty(els.nomorNota) ||
+          !isNonEmpty(els.tanggal) ||
+          !isNonEmpty(els.jam) ||
+          !isNonEmpty(els.customer) ||
+          !isNum(els.noHp, false) ||
+          !isValidDateStr(els.tglTempo.value)
+        ) {
+          ok = false;
+        }
+
+        for (let i = 0; i < itemStateList.length; i++) {
+          const r = itemStateList[i];
+          if (
+            !isNonEmpty(r.tNama) ||
+            !isNonEmpty(r.tAdd) ||
+            !isNonEmpty(r.tNote) ||
+            !isNonEmpty(r.tFinishing) ||
+            !isNum(r.tHarga, true) ||
+            !isNum(r.tP, true) ||
+            !isNum(r.tL, true) ||
+            !isNum(r.tLuas, true) ||
+            !isNum(r.tJml, true) ||
+            !isNonEmpty(r.tSat) ||
+            !isNum(r.tTotalHargaItem, true)
+          ) {
+            ok = false;
+            break;
+          }
+        }
+
+        if (
+          !isNum(els.totalHarga, true) ||
+          !isNonEmpty(els.ppn11) ||
+          !isNonEmpty(els.totalBayar) ||
+          !isNonEmpty(els.desainer) ||
+          !isNonEmpty(els.petugas)
+        ) {
+          ok = false;
+        }
+
+        if (els.rbBelumLunas.checked) {
+          if (!isNum(els.dp, true) || !isNonEmpty(els.sisa)) {
+            ok = false;
+          }
+        }
+
+        els.btnGenerate.disabled = !ok;
+        els.validationStatus.textContent = ok
+          ? "Semua data valid. Klik Buat PDF Bill & SPK untuk menampilkan preview dan tombol download."
+          : "";
+        return ok;
+      }
+
+      function syncItemCards() {
+        els.itemCountBadge.textContent = itemStateList.length + " / " + MAX_ITEMS + " Item";
+        els.btnRemoveItem.style.display = itemStateList.length > 1 ? "inline-block" : "none";
+        els.btnAddItem.disabled = itemStateList.length >= MAX_ITEMS;
+        for (let i = 0; i < itemStateList.length; i++) {
+          itemStateList[i].titleEl.textContent = "DETAIL ITEM #" + (i + 1);
+        }
+      }
+
+      function addDetailItem() {
+        if (itemStateList.length >= MAX_ITEMS) return;
+        const id = nextItemId++;
+
+        const box = document.createElement("div");
+        box.className = "item-box";
+
+        const header = document.createElement("div");
+        header.className = "item-box-header";
+        const titleEl = document.createElement("span");
+        titleEl.textContent = "DETAIL ITEM #" + (itemStateList.length + 1);
+        header.appendChild(titleEl);
+        box.appendChild(header);
+
+        const makeField = (labelText, defVal, placeholderText) => {
+          const wrap = document.createElement("div");
+          wrap.className = "field";
+          const lbl = document.createElement("label");
+          lbl.textContent = labelText;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = defVal;
+          inp.autocomplete = "off";
+          if (placeholderText) inp.placeholder = placeholderText;
+          wrap.appendChild(lbl);
+          wrap.appendChild(inp);
+          return { wrap, inp };
+        };
+
+        const fNama = makeField("NAMA BARANG", "", "Nama barang");
+        const fAdd = makeField("ADD. ITEM", "", "Tambahan item");
+        const fNote = makeField("KETERANGAN", "", "Keterangan / catatan");
+        const fHarga = makeField("HARGA (RP)", "", "0");
+        const fTotalItem = makeField("TOTAL HARGA ITEM", "0", "0");
+        fTotalItem.inp.readOnly = true;
+        const fFinishing = makeField("FINISHING (SPK)", "", "");
+
+        const g1 = document.createElement("div");
+        g1.className = "grid-3";
+        g1.appendChild(fNama.wrap);
+        g1.appendChild(fAdd.wrap);
+        g1.appendChild(fNote.wrap);
+        box.appendChild(g1);
+
+        const gHarga = document.createElement("div");
+        gHarga.className = "grid-3";
+        gHarga.style.marginTop = "10px";
+        gHarga.appendChild(fHarga.wrap);
+        box.appendChild(gHarga);
+
+        const dimRow = document.createElement("div");
+        dimRow.className = "dim-row";
+
+        const fP = makeField("PANJANG", "1", "1");
+        const fL = makeField("LEBAR", "1", "1");
+        const fLuas = makeField("LUAS", "1", "0");
+        const fJml = makeField("QTY", "0", "0");
+        const fSat = makeField("SATUAN", "UNIT", "UNIT");
+
+        dimRow.appendChild(fP.wrap);
+        dimRow.appendChild(fL.wrap);
+        dimRow.appendChild(fLuas.wrap);
+        dimRow.appendChild(fJml.wrap);
+        dimRow.appendChild(fSat.wrap);
+        box.appendChild(dimRow);
+
+        const totWrap = document.createElement("div");
+        totWrap.className = "grid-3";
+        totWrap.style.marginTop = "10px";
+        totWrap.appendChild(fTotalItem.wrap);
+        box.appendChild(totWrap);
+
+        const finWrap = document.createElement("div");
+        finWrap.style.marginTop = "10px";
+        finWrap.appendChild(fFinishing.wrap);
+        box.appendChild(finWrap);
+
+        els.itemsContainer.appendChild(box);
+
+        const rowObj = {
+          id,
+          box,
+          titleEl,
+          tNama: fNama.inp,
+          tAdd: fAdd.inp,
+          tNote: fNote.inp,
+          tFinishing: fFinishing.inp,
+          tHarga: fHarga.inp,
+          tP: fP.inp,
+          tL: fL.inp,
+          tLuas: fLuas.inp,
+          tJml: fJml.inp,
+          tSat: fSat.inp,
+          tTotalHargaItem: fTotalItem.inp
+        };
+
+        fP.inp.addEventListener("input", () => {
+          sanitizeInputEl(fP.inp, true, "P");
+          recalculateAll();
+        });
+        fL.inp.addEventListener("input", () => {
+          sanitizeInputEl(fL.inp, true, "L");
+          recalculateAll();
+        });
+        fHarga.inp.addEventListener("input", () => {
+          sanitizeInputEl(fHarga.inp, true, "HARGA (RP)");
+          recalculateAll();
+        });
+        fJml.inp.addEventListener("input", () => {
+          sanitizeInputEl(fJml.inp, true, "JML");
+          recalculateAll();
+        });
+        fLuas.inp.addEventListener("input", () => {
+          sanitizeInputEl(fLuas.inp, true, "LUAS");
+          validateForm();
+        });
+        fTotalItem.inp.addEventListener("input", () => {
+          sanitizeInputEl(fTotalItem.inp, true, "TOTAL HARGA ITEM");
+          validateForm();
+        });
+
+        [fNama.inp, fAdd.inp, fNote.inp, fFinishing.inp, fSat.inp].forEach((inp) => {
+          inp.addEventListener("input", validateForm);
+        });
+
+        itemStateList.push(rowObj);
+        syncItemCards();
+        recalculateAll();
+      }
+
+      function removeLastItem() {
+        if (itemStateList.length <= 1) return;
+        const removed = itemStateList.pop();
+        if (removed && removed.box && removed.box.parentNode) {
+          removed.box.parentNode.removeChild(removed.box);
+        }
+        syncItemCards();
+        recalculateAll();
+      }
+
+      function buildBillInnerHtml(payload) {
+        const rowsHtml = payload.items.map((it, idx) => {
+          const namaText = trimStr(String(it.nama || "").replace(/[\r\n]+/g, " "));
+          const addText = trimStr(String(it.addItem || "").replace(/[\r\n]+/g, " "));
+          const noteText = trimStr(String(it.note || "").replace(/[\r\n]+/g, " "));
+
+          const detailParts = [];
+          if (namaText !== "") {
+            const wLines = wrapLines(namaText, 21);
+            const twoLines = wLines.length <= 2 ? wLines : [wLines[0], wLines.slice(1).join(" ")];
+            twoLines.forEach((wl) => {
+              detailParts.push(`<div class="line-main">${escapeHtml(wl)}</div>`);
+            });
+          }
+          if (addText !== "") {
+            detailParts.push(`<div class="line-sub">${escapeHtml(addText)}</div>`);
+          }
+          if (noteText !== "") {
+            detailParts.push(`<div class="line-note">${escapeHtml(noteText)}</div>`);
+          }
+
+          return `
+            <tr>
+              <td class="col-no">${idx + 1}</td>
+              <td class="col-nama">${detailParts.join("")}</td>
+              <td class="col-num col-harga">${escapeHtml(formatPdfMoney(it.harga || "0"))}</td>
+              <td class="col-num col-p">${escapeHtml(formatPdfMoney(it.p || "1"))}</td>
+              <td class="col-num col-l">${escapeHtml(formatPdfMoney(it.l || "1"))}</td>
+              <td class="col-num col-luas">${escapeHtml(formatPdfMoney(it.luas || "0"))}</td>
+              <td class="col-sat">${escapeHtml(it.satuan || "UNIT")}</td>
+              <td class="col-num col-jml">${escapeHtml(formatPdfMoney(it.jumlah || "0"))}</td>
+              <td class="col-add"></td>
+              <td class="col-total"><span class="rp-inline">Rp ${escapeHtml(formatPdfMoney(it.total || "0"))}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div id="billSheetEl" class="doc-sheet">
+            <div>
+              <div class="bill-header-top">
+                <div class="bill-brand-logo">${customLogoDataUrl ? `<img src="${customLogoDataUrl}" alt="Logo" style="max-width:90pt; max-height:46pt; object-fit:contain; display:block;" />` : "PRINTHUB"}</div>
+                <div class="bill-company-info">
+                  <div class="bill-company-title">PRINTHUB - CREATIVE DIGITAL</div>
+                  <div>Jl. Sunter Agung Timur IV Blok O1</div>
+                  <div>No. 44-45 Jakarta 14350</div>
+                  <div>www.printhub.co.id</div>
+                  <div>Telp/WA: +6281977468482</div>
+                  <div class="bill-meta-row" style="margin-top:2pt;">
+                    <span>Nomor Nota:</span>
+                    <strong style="margin-left:7pt;">${escapeHtml(payload.nomorNota)}</strong>
+                  </div>
+                </div>
+                <div class="bill-cust-info">
+                  <div class="bill-meta-row" style="font-size:9pt;">
+                    <span>${escapeHtml(payload.tanggal)}</span>
+                    <span style="margin-left:10pt;">${escapeHtml(payload.jam)}</span>
+                  </div>
+                  <div class="bill-meta-row" style="margin-top:3pt;">
+                    <span class="bill-meta-lbl">Kepada Yth.</span>
+                    <span>: <strong>${escapeHtml(payload.customer)}</strong></span>
+                  </div>
+                  <div class="bill-meta-row" style="margin-top:12pt;">
+                    <span class="bill-meta-lbl">Telp/HP</span>
+                    <span>: ${escapeHtml(payload.noHp)}</span>
+                  </div>
+                  <div class="bill-meta-row">
+                    <span class="bill-meta-lbl">Tgl Tempo</span>
+                    <span>: ${escapeHtml(payload.tglTempo)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <table class="bill-table">
+                <thead>
+                  <tr>
+                    <th class="col-no">No</th>
+                    <th class="col-nama">Nama Barang</th>
+                    <th class="num col-harga">Harga(Rp)</th>
+                    <th class="num col-p">P</th>
+                    <th class="num col-l">L</th>
+                    <th class="num col-luas">Luas</th>
+                    <th class="col-sat">Unit</th>
+                    <th class="num col-jml">Jml</th>
+                    <th class="col-add">Tambahan</th>
+                    <th class="num col-total">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <div class="bill-summary-box">
+                <div class="sum-left">
+                  <table class="sum-table">
+                    <tr>
+                      <td class="sum-lbl">DP</td>
+                      <td class="sum-colon">:</td>
+                      <td class="sum-rp">Rp</td>
+                      <td class="sum-val">${escapeHtml(formatPdfMoney(payload.dp || "0"))}</td>
+                    </tr>
+                    <tr>
+                      <td class="sum-lbl">Sisa</td>
+                      <td class="sum-colon">:</td>
+                      <td class="sum-rp">Rp</td>
+                      <td class="sum-val">${escapeHtml(formatPdfMoney(payload.sisa || "0"))}</td>
+                    </tr>
+                  </table>
+                </div>
+                <div class="sum-right">
+                  <table class="sum-table">
+                    <tr>
+                      <td class="sum-lbl">TOTAL</td>
+                      <td class="sum-colon">:</td>
+                      <td class="sum-rp">Rp</td>
+                      <td class="sum-val">${escapeHtml(formatPdfMoney(payload.totalHarga || "0"))}</td>
+                    </tr>
+                    <tr>
+                      <td class="sum-lbl">Ppn 11 %</td>
+                      <td class="sum-colon">:</td>
+                      <td class="sum-rp">Rp</td>
+                      <td class="sum-val">${escapeHtml(formatPdfMoney(payload.ppn11 || "0"))}</td>
+                    </tr>
+                    <tr>
+                      <td class="sum-lbl">Total Pembayaran</td>
+                      <td class="sum-colon">:</td>
+                      <td class="sum-rp">Rp</td>
+                      <td class="sum-val">${escapeHtml(formatPdfMoney(payload.totalBayar || "0"))}</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bill-footer-area">
+                <div class="foot-note">
+                  <div>Pesanan Harus Dicek Kembali</div>
+                  <div>Ketika Menerima Barang.</div>
+                </div>
+                <div class="foot-box">
+                  <div class="foot-box-lbl">Designer :</div>
+                  <div class="foot-box-val">${escapeHtml(payload.desainer)}</div>
+                </div>
+                <div class="foot-box">
+                  <div class="foot-box-lbl">Pembayaran : Ke 1</div>
+                  <div class="foot-box-val">${escapeHtml(payload.pembayaran)}</div>
+                </div>
+                <div class="foot-box">
+                  <div class="foot-box-lbl">Petugas</div>
+                  <div class="foot-box-val">${escapeHtml(payload.petugas)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildSpkInnerHtml(spkPayload) {
+        const rowsHtml = spkPayload.items.map((it, idx) => {
+          const namaLines = wrapLines(it.nama || "", 22);
+          const addLines = wrapLines(it.addItem || "", 22);
+          const ukLines = wrapLines(it.ukuran || "", 8);
+          const ketLines = wrapLines(it.keterangan || "", 32);
+          const finText = trimStr(it.finishing || "");
+
+          return `
+            <tr>
+              <td class="col-no">${idx + 1}</td>
+              <td class="col-nama">
+                <div>${escapeHtml(namaLines.join(" "))}</div>
+                ${addLines.length ? `<div class="sub-line">${escapeHtml(addLines.join(" "))}</div>` : ""}
+              </td>
+              <td class="col-qty">${escapeHtml(String(it.qty || "0"))}</td>
+              <td class="col-sat">${escapeHtml(String(it.sat || ""))}</td>
+              <td class="col-uk">${ukLines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}</td>
+              <td class="col-ket">${ketLines.map((l) => `<div>${escapeHtml(l)}</div>`).join("")}</td>
+            </tr>
+            <tr>
+              <td colspan="6" style="padding: 3pt 6pt; font-size: 10pt;">${escapeHtml(finText)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div id="spkSheetEl" class="doc-sheet">
+            <div>
+              <h1 class="spk-title">SPK PRINTHUB</h1>
+              <div class="dash-line"></div>
+              <div class="spk-meta-grid">
+                <div class="spk-meta-col">
+                  <div>No. Nota  : <strong>${escapeHtml(spkPayload.nomorNota)}</strong></div>
+                  <div>Customer  : <strong>${escapeHtml(spkPayload.customer)}</strong></div>
+                </div>
+                <div class="spk-meta-col">
+                  <div>Telp/HP   : ${escapeHtml(spkPayload.telpHp)}</div>
+                  <div>Tgl Tempo : ${escapeHtml(spkPayload.tglTempo)}</div>
+                </div>
+              </div>
+
+              <table class="spk-table">
+                <thead>
+                  <tr>
+                    <th style="width:28pt;">No</th>
+                    <th style="width:165pt;">Nama Barang</th>
+                    <th style="width:36pt;">Qty</th>
+                    <th style="width:38pt;">Sat</th>
+                    <th style="width:55pt;">Ukuran</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="spk-footer">
+              <div>
+                <div>Catatan  : ${escapeHtml(spkPayload.catatan || "")}</div>
+                <div>Deadline : ${escapeHtml(spkPayload.deadline || "")}</div>
+              </div>
+              <div class="spk-foot-right">
+                <div>Petugas</div>
+                <div><strong>${escapeHtml(spkPayload.petugas || "")}</strong></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =========================================================================
+         GENERATOR PDF VECTOR NATIVE (jsPDF) — TEKS & GARIS VECTOR BISA DIEDIT DI ACROBAT
+         ========================================================================= */
+      function generateBillVectorPdf(payload, filename) {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showError("Library jsPDF belum termuat (periksa koneksi internet untuk memuat jspdf.umd.min.js).");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+          orientation: "landscape",
+          unit: "pt",
+          format: [595, 396]
+        });
+
+        const marginL = 16;
+        const marginR = 595 - 16;
+        const ink = [25, 25, 25];
+        const brandBlue = [18, 92, 168];
+
+        // Logo Brand (Gambar custom jika diupload, atau teks Helvetica Bold 18pt default — diturunkan 11pt)
+        if (payload.logoDataUrl) {
+          try {
+            const imgProps = doc.getImageProperties(payload.logoDataUrl);
+            const maxW = 88;
+            const maxH = 44;
+            const ratio = Math.min(maxW / imgProps.width, maxH / imgProps.height);
+            const drawW = imgProps.width * ratio;
+            const drawH = imgProps.height * ratio;
+            const drawY = 27 + (maxH - drawH) / 2;
+            doc.addImage(payload.logoDataUrl, payload.logoFormat || "PNG", marginL, drawY, drawW, drawH);
+          } catch (imgErr) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.setTextColor(brandBlue[0], brandBlue[1], brandBlue[2]);
+            doc.text("PRINTHUB", marginL, 49);
+          }
+        } else {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(18);
+          doc.setTextColor(brandBlue[0], brandBlue[1], brandBlue[2]);
+          doc.text("PRINTHUB", marginL, 49);
+        }
+
+        // Info Perusahaan (Courier)
+        doc.setTextColor(ink[0], ink[1], ink[2]);
+        doc.setFont("courier", "bold");
+        doc.setFontSize(11.5);
+        const compX = 114;
+        let topY = 23;
+        doc.text("PRINTHUB - CREATIVE DIGITAL", compX, topY);
+
+        doc.setFont("courier", "normal");
+        doc.setFontSize(10);
+        topY += 12;
+        doc.text("Jl. Sunter Agung Timur IV Blok O1", compX, topY);
+        topY += 11.5;
+        doc.text("No. 44-45 Jakarta 14350", compX, topY);
+        topY += 11.5;
+        doc.text("www.printhub.co.id", compX, topY);
+        topY += 11.5;
+        doc.text("Telp/WA: +6281977468482", compX, topY);
+        topY += 13;
+        doc.text("Nomor Nota:", compX, topY);
+        doc.setFont("courier", "bold");
+        doc.text(String(payload.nomorNota || ""), compX + 71, topY);
+
+        // Info Customer Kanan
+        const custX = 368;
+        let custY = 23;
+        doc.setFont("courier", "normal");
+        doc.setFontSize(9);
+        doc.text(String(payload.tanggal || ""), custX, custY);
+        doc.text(String(payload.jam || ""), custX + 125, custY);
+        doc.setFontSize(10);
+
+        custY += 14;
+        doc.text("Kepada Yth.", custX, custY);
+        doc.text(":", custX + 70, custY);
+        doc.setFont("courier", "bold");
+        doc.text(String(payload.customer || ""), custX + 78, custY);
+
+        custY += 23;
+        doc.setFont("courier", "normal");
+        doc.text("Telp/HP", custX, custY);
+        doc.text(": " + String(payload.noHp || ""), custX + 70, custY);
+
+        custY += 12;
+        doc.text("Tgl Tempo", custX, custY);
+        doc.text(": " + String(payload.tglTempo || ""), custX + 70, custY);
+
+        // Tabel Header BILL (Posisi kolom terkunci tetap agar keterangan di bawah menerobos tanpa menggeser kolom)
+        const tblTopY = 98;
+        doc.setDrawColor(ink[0], ink[1], ink[2]);
+        doc.setLineWidth(0.85);
+        doc.line(marginL, tblTopY, marginR, tblTopY);
+        doc.line(marginL, tblTopY + 15, marginR, tblTopY + 15);
+
+        const colX = {
+          no: marginL + 2,
+          nama: marginL + 22,
+          hargaRight: 238,
+          pRight: 263,
+          lRight: 288,
+          luasRight: 324,
+          unit: 332,
+          jmlRight: 394,
+          tambahan: 404,
+          totalRight: marginR - 2
+        };
+
+        doc.setFont("courier", "normal");
+        doc.setFontSize(10);
+        const headTextY = tblTopY + 10.5;
+        doc.text("No", colX.no, headTextY);
+        doc.text("Nama Barang", colX.nama, headTextY);
+        doc.text("Harga(Rp)", colX.hargaRight, headTextY, { align: "right" });
+        doc.text("P", colX.pRight, headTextY, { align: "right" });
+        doc.text("L", colX.lRight, headTextY, { align: "right" });
+        doc.text("Luas", colX.luasRight, headTextY, { align: "right" });
+        doc.text("Unit", colX.unit, headTextY);
+        doc.text("Jml", colX.jmlRight, headTextY, { align: "right" });
+        doc.text("Tambahan", colX.tambahan, headTextY);
+        doc.text("Total", colX.totalRight, headTextY, { align: "right" });
+
+        // Isi Item BILL
+        let curY = tblTopY + 26;
+        const maxNamaWidthPt = 138; // Batas aman sebelum kolom Harga(Rp)
+        payload.items.forEach((it, idx) => {
+          const namaText = trimStr(String(it.nama || "").replace(/[\r\n]+/g, " "));
+          const addText = trimStr(String(it.addItem || "").replace(/[\r\n]+/g, " "));
+          const noteText = trimStr(String(it.note || "").replace(/[\r\n]+/g, " "));
+
+          doc.setFont("courier", "normal");
+          doc.setFontSize(10);
+          doc.setTextColor(ink[0], ink[1], ink[2]);
+
+          doc.text(String(idx + 1), colX.no, curY);
+
+          let namaLines = [];
+          if (namaText) {
+            const rawWrapped = doc.splitTextToSize(namaText, maxNamaWidthPt);
+            if (rawWrapped.length <= 2) {
+              namaLines = rawWrapped;
+            } else {
+              namaLines = [rawWrapped[0], rawWrapped.slice(1).join(" ")];
+            }
+            namaLines.forEach((ln, li) => {
+              doc.text(ln, colX.nama, curY + li * 10.5);
+            });
+          }
+
+          // Kolom angka tetap di koordinat X masing-masing
+          doc.text(formatPdfMoney(it.harga || "0"), colX.hargaRight, curY, { align: "right" });
+          doc.text(formatPdfMoney(it.p || "1"), colX.pRight, curY, { align: "right" });
+          doc.text(formatPdfMoney(it.l || "1"), colX.lRight, curY, { align: "right" });
+          doc.text(formatPdfMoney(it.luas || "0"), colX.luasRight, curY, { align: "right" });
+          doc.text(String(it.satuan || "UNIT"), colX.unit, curY);
+          doc.text(formatPdfMoney(it.jumlah || "0"), colX.jmlRight, curY, { align: "right" });
+          doc.text("Rp " + formatPdfMoney(it.total || "0"), colX.totalRight, curY, { align: "right" });
+
+          let lineOffset = Math.max(1, namaLines.length) * 10.5;
+          if (addText) {
+            doc.setFontSize(10);
+            doc.text(addText, colX.nama, curY + lineOffset);
+            lineOffset += 10.5;
+          }
+          if (noteText) {
+            // 1 baris penuh tanpa dipotong, dibiarkan menerobos ke kanan melewati batas kolom
+            doc.setFont("courier", "italic");
+            doc.setFontSize(9);
+            doc.text(noteText, colX.nama, curY + lineOffset);
+            lineOffset += 11;
+          }
+
+          curY += Math.max(22, lineOffset + 4);
+        });
+
+        // Summary Box
+        const sumTopY = 292;
+        const sumBotY = 344;
+        doc.setLineWidth(0.85);
+        doc.line(marginL, sumTopY, marginR, sumTopY);
+        doc.line(marginL, sumBotY, marginR, sumBotY);
+
+        doc.setFontSize(10);
+        // Kiri: DP & Sisa
+        doc.setFont("courier", "normal");
+        doc.text("DP", marginL + 2, sumTopY + 14);
+        doc.text(": Rp", marginL + 48, sumTopY + 14);
+        doc.setFont("courier", "bold");
+        doc.text(formatPdfMoney(payload.dp || "0"), marginL + 150, sumTopY + 14, { align: "right" });
+
+        doc.setFont("courier", "normal");
+        doc.text("Sisa", marginL + 2, sumTopY + 28);
+        doc.text(": Rp", marginL + 48, sumTopY + 28);
+        doc.setFont("courier", "bold");
+        doc.text(formatPdfMoney(payload.sisa || "0"), marginL + 150, sumTopY + 28, { align: "right" });
+
+        // Kanan: TOTAL, Ppn 11%, Total Pembayaran
+        const sumRightLblX = 315;
+        const sumRightColonX = 422;
+        doc.setFont("courier", "normal");
+        doc.text("TOTAL", sumRightLblX, sumTopY + 14);
+        doc.text(": Rp", sumRightColonX, sumTopY + 14);
+        doc.setFont("courier", "bold");
+        doc.text(formatPdfMoney(payload.totalHarga || "0"), marginR - 2, sumTopY + 14, { align: "right" });
+
+        doc.setFont("courier", "normal");
+        doc.text("Ppn 11 %", sumRightLblX, sumTopY + 28);
+        doc.text(": Rp", sumRightColonX, sumTopY + 28);
+        doc.setFont("courier", "bold");
+        doc.text(formatPdfMoney(payload.ppn11 || "0"), marginR - 2, sumTopY + 28, { align: "right" });
+
+        doc.setFont("courier", "normal");
+        doc.text("Total Pembayaran", sumRightLblX, sumTopY + 42);
+        doc.text(": Rp", sumRightColonX, sumTopY + 42);
+        doc.setFont("courier", "bold");
+        doc.text(formatPdfMoney(payload.totalBayar || "0"), marginR - 2, sumTopY + 42, { align: "right" });
+
+        // Footer Area
+        const footTopY = 353;
+        const boxH = 29;
+        doc.setFont("courier", "italic");
+        doc.setFontSize(9);
+        doc.text("Pesanan Harus Dicek Kembali", marginL, footTopY + 11);
+        doc.text("Ketika Menerima Barang.", marginL, footTopY + 22);
+        doc.setFontSize(10);
+
+        const boxStartX = 174;
+        const gap = 6;
+        const boxW = (marginR - boxStartX - gap * 2) / 3;
+
+        const drawFooterBox = (idx, title, val) => {
+          const bx = boxStartX + idx * (boxW + gap);
+          doc.setLineWidth(0.75);
+          doc.rect(bx, footTopY, boxW, boxH);
+          doc.setFont("courier", "normal");
+          doc.setFontSize(10);
+          doc.text(title, bx + 5, footTopY + 10);
+          doc.setFont("courier", "bold");
+          doc.setFontSize(10);
+          doc.text(String(val || ""), bx + 5, footTopY + 22);
+        };
+
+        drawFooterBox(0, "Designer :", payload.desainer);
+        drawFooterBox(1, "Pembayaran : Ke 1", payload.pembayaran);
+        drawFooterBox(2, "Petugas", payload.petugas);
+
+        doc.save(filename);
+      }
+
+      function generateSpkVectorPdf(spkPayload, filename) {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showError("Library jsPDF belum termuat (periksa koneksi internet untuk memuat jspdf.umd.min.js).");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+          orientation: "landscape",
+          unit: "pt",
+          format: [595, 396]
+        });
+
+        const marginL = 16;
+        const marginR = 595 - 16;
+        const ink = [25, 25, 25];
+
+        // Judul SPK PRINTHUB
+        doc.setTextColor(ink[0], ink[1], ink[2]);
+        doc.setFont("courier", "bold");
+        doc.setFontSize(20);
+        doc.text("SPK PRINTHUB", marginL, 30);
+
+        // Garis putus-putus
+        doc.setLineWidth(0.85);
+        if (typeof doc.setLineDashPattern === "function") {
+          doc.setLineDashPattern([3, 2], 0);
+        }
+        doc.line(marginL, 38, marginR, 38);
+        if (typeof doc.setLineDashPattern === "function") {
+          doc.setLineDashPattern([], 0);
+        }
+
+        // Metadata
+        doc.setFontSize(10);
+        doc.setFont("courier", "normal");
+        doc.text("No. Nota  :", marginL, 53);
+        doc.setFont("courier", "bold");
+        doc.text(String(spkPayload.nomorNota || ""), marginL + 68, 53);
+
+        doc.setFont("courier", "normal");
+        doc.text("Customer  :", marginL, 67);
+        doc.setFont("courier", "bold");
+        doc.text(String(spkPayload.customer || ""), marginL + 68, 67);
+
+        const rightMetaX = 310;
+        doc.setFont("courier", "normal");
+        doc.text("Telp/HP   : " + String(spkPayload.telpHp || ""), rightMetaX, 53);
+        doc.text("Tgl Tempo : " + String(spkPayload.tglTempo || ""), rightMetaX, 67);
+
+        // Tabel SPK (Grid Vector dengan garis border eksplisit)
+        const tableStartY = 80;
+        const cols = [
+          { key: "no", label: "No", w: 28 },
+          { key: "nama", label: "Nama Barang", w: 165 },
+          { key: "qty", label: "Qty", w: 36 },
+          { key: "sat", label: "Sat", w: 38 },
+          { key: "uk", label: "Ukuran", w: 55 },
+          { key: "ket", label: "Keterangan", w: marginR - marginL - (28 + 165 + 36 + 38 + 55) }
+        ];
+
+        const colPositions = [];
+        let accX = marginL;
+        for (let i = 0; i < cols.length; i++) {
+          colPositions.push({ ...cols[i], x: accX });
+          accX += cols[i].w;
+        }
+
+        // Header Tabel SPK
+        const headH = 18;
+        doc.setFillColor(248, 250, 252);
+        doc.rect(marginL, tableStartY, marginR - marginL, headH, "FD");
+        doc.setFont("courier", "bold");
+        doc.setFontSize(10);
+        for (let i = 0; i < colPositions.length; i++) {
+          const c = colPositions[i];
+          if (i > 0) {
+            doc.line(c.x, tableStartY, c.x, tableStartY + headH);
+          }
+          doc.text(c.label, c.x + 5, tableStartY + 12);
+        }
+
+        // Baris Item SPK (disertai baris Finishing tepat di bawah masing-masing item)
+        let curY = tableStartY + headH;
+        spkPayload.items.forEach((it, idx) => {
+          const namaLines = wrapLines(it.nama || "", 24);
+          const addLines = wrapLines(it.addItem || "", 24);
+          const ukLines = wrapLines(it.ukuran || "", 8);
+          const ketLines = wrapLines(it.keterangan || "", 36);
+
+          const leftLineCount = namaLines.length + addLines.length;
+          const maxLines = Math.max(1, leftLineCount, ukLines.length, ketLines.length);
+          const rowH = Math.max(20, maxLines * 11 + 8);
+
+          doc.setLineWidth(0.85);
+          doc.rect(marginL, curY, marginR - marginL, rowH);
+          for (let i = 1; i < colPositions.length; i++) {
+            doc.line(colPositions[i].x, curY, colPositions[i].x, curY + rowH);
+          }
+
+          doc.setFont("courier", "normal");
+          doc.setFontSize(10);
+          doc.text(String(idx + 1), colPositions[0].x + 5, curY + 12);
+
+          let namaY = curY + 12;
+          namaLines.forEach((ln) => {
+            doc.text(ln, colPositions[1].x + 5, namaY);
+            namaY += 11;
+          });
+          if (addLines.length) {
+            doc.setFontSize(10);
+            addLines.forEach((ln) => {
+              doc.text(ln, colPositions[1].x + 5, namaY);
+              namaY += 10.5;
+            });
+            doc.setFontSize(10);
+          }
+
+          doc.text(String(it.qty || "0"), colPositions[2].x + 5, curY + 12);
+          doc.text(String(it.sat || ""), colPositions[3].x + 5, curY + 12);
+
+          ukLines.forEach((ln, li) => {
+            doc.text(ln, colPositions[4].x + 5, curY + 12 + li * 11);
+          });
+
+          ketLines.forEach((ln, li) => {
+            doc.text(ln, colPositions[5].x + 5, curY + 12 + li * 11);
+          });
+
+          curY += rowH;
+
+          // Baris Finishing (SPK) milik item ini tepat di bawah item tersebut
+          const finLines = wrapLines(it.finishing || "", 90);
+          const finBarH = Math.max(18, Math.max(1, finLines.length) * 11 + 7);
+          doc.setLineWidth(0.85);
+          doc.rect(marginL, curY, marginR - marginL, finBarH);
+          doc.setFont("courier", "normal");
+          doc.setFontSize(10);
+          finLines.forEach((ln, fi) => {
+            doc.text(ln, marginL + 6, curY + 12.5 + fi * 11);
+          });
+
+          curY += finBarH;
+        });
+
+        // Footer SPK
+        const footY = 362;
+        doc.setFont("courier", "normal");
+        doc.setFontSize(10);
+        doc.text("Catatan  : " + String(spkPayload.catatan || ""), marginL, footY);
+        doc.text("Deadline : " + String(spkPayload.deadline || ""), marginL, footY + 14);
+
+        doc.text("Petugas", marginR, footY, { align: "right" });
+        doc.setFont("courier", "bold");
+        doc.text(String(spkPayload.petugas || ""), marginR, footY + 14, { align: "right" });
+
+        doc.save(filename);
+      }
+
+      function switchActiveTab(tabName) {
+        if (tabName === "BILL") {
+          els.tabBtnBill.classList.add("active");
+          els.tabBtnSpk.classList.remove("active");
+          els.paneBill.classList.add("active");
+          els.paneSpk.classList.remove("active");
+        } else {
+          els.tabBtnSpk.classList.add("active");
+          els.tabBtnBill.classList.remove("active");
+          els.paneSpk.classList.add("active");
+          els.paneBill.classList.remove("active");
+        }
+      }
+
+      function resetFormToDefault() {
+        const now = getFormattedNow();
+        els.nomorNota.value = "";
+        els.tanggal.value = now.dateStr;
+        els.jam.value = now.timeStr;
+        els.customer.value = "";
+        els.noHp.value = "";
+        els.tglTempo.value = "";
+        els.rbLunas.checked = true;
+        els.desainer.value = "";
+        els.petugas.value = "";
+        els.outputSection.classList.remove("show");
+        lastBillPayload = null;
+        lastSpkPayload = null;
+
+        while (itemStateList.length > 1) {
+          removeLastItem();
+        }
+        if (itemStateList.length === 1) {
+          const r = itemStateList[0];
+          r.tNama.value = "";
+          r.tAdd.value = "";
+          r.tNote.value = "";
+          r.tFinishing.value = "";
+          r.tHarga.value = "";
+          r.tP.value = "1";
+          r.tL.value = "1";
+          r.tLuas.value = "1";
+          r.tJml.value = "0";
+          r.tSat.value = "UNIT";
+          r.tTotalHargaItem.value = "0";
+        }
+
+        showError("");
+        updatePaymentMode();
+        recalculateAll();
+      }
+
+      els.btnAddItem.addEventListener("click", function (e) {
+        e.preventDefault();
+        addDetailItem();
+      });
+
+      els.btnRemoveItem.addEventListener("click", function (e) {
+        e.preventDefault();
+        removeLastItem();
+      });
+
+      els.btnReset.addEventListener("click", function (e) {
+        e.preventDefault();
+        resetFormToDefault();
+      });
+
+      els.tabBtnBill.addEventListener("click", function () {
+        switchActiveTab("BILL");
+      });
+
+      els.tabBtnSpk.addEventListener("click", function () {
+        switchActiveTab("SPK");
+      });
+
+      els.btnDownloadBill.addEventListener("click", function () {
+        if (lastBillPayload) generateBillVectorPdf(lastBillPayload, currentBillFilename);
+      });
+
+      els.btnDownloadSpk.addEventListener("click", function () {
+        if (lastSpkPayload) generateSpkVectorPdf(lastSpkPayload, currentSpkFilename);
+      });
+
+      function syncLogoButtons() {
+        const hasLogo = Boolean(customLogoDataUrl);
+        els.btnClearLogo.style.display = hasLogo ? "inline-block" : "none";
+        els.btnCopyLogoBase64.style.display = hasLogo ? "inline-block" : "none";
+      }
+
+      els.logoUpload.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          customLogoDataUrl = ev.target.result;
+          const mime = (file.type || "").toLowerCase();
+          customLogoFormat = (mime.indexOf("jpeg") !== -1 || mime.indexOf("jpg") !== -1) ? "JPEG" : "PNG";
+          try {
+            localStorage.setItem(STORAGE_LOGO_KEY, customLogoDataUrl);
+            localStorage.setItem(STORAGE_LOGO_FMT_KEY, customLogoFormat);
+          } catch (errSave) {}
+          syncLogoButtons();
+          if (lastBillPayload) {
+            lastBillPayload.logoDataUrl = customLogoDataUrl;
+            lastBillPayload.logoFormat = customLogoFormat;
+            els.billRenderTarget.innerHTML = buildBillInnerHtml(lastBillPayload);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      els.btnCopyLogoBase64.addEventListener("click", function () {
+        if (!customLogoDataUrl) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(customLogoDataUrl).then(() => {
+            alert("Kode Base64 logo berhasil disalin! Tempelkan ke konstanta EMBEDDED_LOGO_DATA_URL di dalam file HTML jika ingin logo tertanam permanen di file.");
+          });
+        } else {
+          prompt("Salin kode Base64 logo di bawah ini:", customLogoDataUrl);
+        }
+      });
+
+      els.btnClearLogo.addEventListener("click", function () {
+        customLogoDataUrl = EMBEDDED_LOGO_DATA_URL || null;
+        customLogoFormat = EMBEDDED_LOGO_FORMAT || "PNG";
+        try {
+          localStorage.removeItem(STORAGE_LOGO_KEY);
+          localStorage.removeItem(STORAGE_LOGO_FMT_KEY);
+        } catch (errRem) {}
+        els.logoUpload.value = "";
+        syncLogoButtons();
+        if (lastBillPayload) {
+          lastBillPayload.logoDataUrl = customLogoDataUrl;
+          lastBillPayload.logoFormat = customLogoFormat;
+          els.billRenderTarget.innerHTML = buildBillInnerHtml(lastBillPayload);
+        }
+      });
+
+      els.rbLunas.addEventListener("change", updatePaymentMode);
+      els.rbBelumLunas.addEventListener("change", updatePaymentMode);
+
+      els.noHp.addEventListener("input", () => {
+        sanitizeInputEl(els.noHp, false, "TELP/HP");
+        validateForm();
+      });
+      els.totalHarga.addEventListener("input", () => {
+        sanitizeInputEl(els.totalHarga, true, "TOTAL HARGA");
+        validateForm();
+      });
+      els.dp.addEventListener("input", () => {
+        sanitizeInputEl(els.dp, true, "DP");
+        recalculateSisa();
+        validateForm();
+      });
+      els.sisa.addEventListener("input", () => {
+        sanitizeInputEl(els.sisa, true, "SISA");
+        validateForm();
+      });
+
+      els.tglTempo.addEventListener("input", (e) => {
+        const digits = String(els.tglTempo.value || "").replace(/\D/g, "").slice(0, 8);
+        let formatted = digits;
+        if (digits.length > 4) {
+          formatted = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
+        } else if (digits.length > 2) {
+          formatted = digits.slice(0, 2) + "/" + digits.slice(2);
+        }
+        if (els.tglTempo.value !== formatted) {
+          els.tglTempo.value = formatted;
+        }
+        validateForm();
+      });
+
+      [els.nomorNota, els.tanggal, els.jam, els.customer, els.ppn11, els.totalBayar, els.desainer, els.petugas].forEach((inp) => {
+        inp.addEventListener("input", validateForm);
+      });
+
+      els.form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        showError("");
+
+        const nowStamp = getFormattedNow();
+        els.tanggal.value = nowStamp.dateStr;
+        els.jam.value = nowStamp.timeStr;
+
+        if (!validateForm()) {
+          showError("Pastikan semua kolom wajib terisi dengan benar dan kolom angka tidak mengandung huruf.");
+          return;
+        }
+
+        const collectedItems = itemStateList.map((ir) => ({
+          nama: ir.tNama.value,
+          addItem: ir.tAdd.value,
+          note: ir.tNote.value,
+          finishing: ir.tFinishing.value,
+          harga: ir.tHarga.value,
+          p: ir.tP.value,
+          l: ir.tL.value,
+          luas: ir.tLuas.value,
+          satuan: ir.tSat.value,
+          jumlah: ir.tJml.value,
+          total: ir.tTotalHargaItem.value
+        }));
+
+        const payload = {
+          nomorNota: trimStr(els.nomorNota.value),
+          tanggal: els.tanggal.value,
+          jam: els.jam.value,
+          customer: els.customer.value,
+          noHp: els.noHp.value,
+          tglTempo: els.tglTempo.value,
+          items: collectedItems,
+          totalHarga: els.totalHarga.value,
+          dp: els.rbLunas.checked ? "0" : els.dp.value,
+          sisa: els.rbLunas.checked ? "0" : els.sisa.value,
+          ppn11: els.ppn11.value,
+          totalBayar: els.totalBayar.value,
+          desainer: els.desainer.value,
+          pembayaran: els.rbLunas.checked ? "LUNAS" : "BELUM LUNAS",
+          petugas: els.petugas.value,
+          logoDataUrl: customLogoDataUrl,
+          logoFormat: customLogoFormat
+        };
+
+        const spkItems = collectedItems.map((cItem) => {
+          const pVal = trimStr(cItem.p);
+          const lVal = trimStr(cItem.l);
+          let ukStr = "";
+          if (pVal !== "" && lVal !== "") {
+            ukStr = pVal + "x" + lVal;
+          } else if (pVal !== "") {
+            ukStr = pVal;
+          } else if (lVal !== "") {
+            ukStr = lVal;
+          }
+          return {
+            nama: cItem.nama,
+            addItem: cItem.addItem,
+            finishing: cItem.finishing,
+            qty: cItem.jumlah,
+            sat: cItem.satuan,
+            ukuran: ukStr,
+            keterangan: cItem.note
+          };
+        });
+
+        const spkPayload = {
+          nomorNota: payload.nomorNota,
+          customer: payload.customer,
+          telpHp: payload.noHp,
+          tglTempo: payload.tglTempo,
+          items: spkItems,
+          catatan: "",
+          deadline: payload.tglTempo,
+          petugas: payload.petugas
+        };
+
+        lastBillPayload = payload;
+        lastSpkPayload = spkPayload;
+
+        const safeNota = sanitizeFilename(payload.nomorNota, "NOTA");
+        const safeCustomer = sanitizeFilename(payload.customer, "CUSTOMER");
+        currentBillFilename = "BILL " + safeNota + " " + safeCustomer + ".pdf";
+        currentSpkFilename = "SPK " + safeNota + " " + safeCustomer + ".pdf";
+
+        els.billFileLabel.textContent = "Preview BILL (" + currentBillFilename + ")";
+        els.spkFileLabel.textContent = "Preview SPK (" + currentSpkFilename + ")";
+
+        els.billRenderTarget.innerHTML = buildBillInnerHtml(payload);
+        els.spkRenderTarget.innerHTML = buildSpkInnerHtml(spkPayload);
+
+        els.outputSection.classList.add("show");
+        switchActiveTab("BILL");
+        els.outputSection.scrollIntoView({ behavior: "smooth" });
+      });
+
+      const nowInit = getFormattedNow();
+      els.tanggal.value = nowInit.dateStr;
+      els.jam.value = nowInit.timeStr;
+      els.desainer.value = "";
+      els.petugas.value = "";
+      syncLogoButtons();
+      addDetailItem();
+      updatePaymentMode();
+      recalculateAll();
+
+      setTimeout(() => {
+        if (els.desainer.value === "1") els.desainer.value = "";
+        if (els.petugas.value === "1") els.petugas.value = "";
+        validateForm();
+      }, 150);
+    })();
+  </script>
+</body>
+</html>
